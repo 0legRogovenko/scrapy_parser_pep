@@ -1,9 +1,20 @@
 import scrapy
 
-from pep_parse.constants import (PEP_INDEX_LINKS_CSS, PEP_NUMBER_PREFIX,
-                                 PEP_STATUS_ABBR_CSS, PEP_STATUS_TEXT_CSS,
-                                 PEP_TITLE_CSS, PEP_TITLE_SEPARATOR, PEP_URL)
 from pep_parse.items import PepParseItem
+
+PEP_URL = 'https://peps.python.org/'
+
+# CSS-селектор ссылок на отдельные PEP в сводном индексе
+INDEX_LINKS_CSS = 'table.pep-zero-table a.pep.reference.internal::attr(href)'
+
+# CSS-селекторы для страницы отдельного PEP
+TITLE_CSS = 'h1.page-title::text'
+STATUS_ABBR_CSS = 'dt:contains("Status") + dd abbr::text'
+STATUS_TEXT_CSS = 'dt:contains("Status") + dd::text'
+
+# Разделитель между номером и названием в заголовке («PEP 8 – Style ...»)
+TITLE_SEPARATOR = '–'
+NUMBER_PREFIX = 'PEP'
 
 
 class PepSpider(scrapy.Spider):
@@ -15,20 +26,20 @@ class PepSpider(scrapy.Spider):
 
     def parse(self, response):
         """Собирает ссылки на отдельные документы PEP из сводного индекса."""
-        for link in response.css(PEP_INDEX_LINKS_CSS):
+        for link in response.css(INDEX_LINKS_CSS):
             yield response.follow(link.get(), callback=self.parse_pep)
 
     def parse_pep(self, response):
         """Парсит страницу PEP и формирует Item с номером, названием, статусом.
         """
-        title = response.css(PEP_TITLE_CSS).get('').strip()
-        number = title.split(PEP_TITLE_SEPARATOR)[0].replace(
-            PEP_NUMBER_PREFIX, ''
+        title = response.css(TITLE_CSS).get('').strip()
+        number = title.split(TITLE_SEPARATOR)[0].replace(
+            NUMBER_PREFIX, '',
         ).strip()
         # Статус может быть обёрнут в <abbr> или лежать текстом напрямую
-        status = response.css(PEP_STATUS_ABBR_CSS).get()
+        status = response.css(STATUS_ABBR_CSS).get()
         if status is None:
-            status = response.css(PEP_STATUS_TEXT_CSS).get('')
+            status = response.css(STATUS_TEXT_CSS).get('')
         yield PepParseItem(
             number=number,
             name=title,
