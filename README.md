@@ -81,4 +81,4 @@ flake8 pep_parse/
 ## Автор
 
 Олег Роговенко — [GitHub](https://github.com/0legRogovenko) ·
-080806oleg@gmail.com
+[080806oleg@gmail.com](mailto:080806oleg@gmail.com)

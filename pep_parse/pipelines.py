@@ -16,9 +16,14 @@ CSV_TOTAL_LABEL = 'Total'
 class PepParsePipeline:
     """Pipeline для подсчёта статусов PEP и сохранения сводки в CSV."""
 
-    def open_spider(self, spider):
-        """Готовит директорию results/ и счётчик статусов перед запуском."""
+    @classmethod
+    def from_crawler(cls, crawler):
+        """Создаёт директорию results/ один раз при инициализации pipeline."""
         RESULTS_DIR.mkdir(exist_ok=True)
+        return cls()
+
+    def open_spider(self, spider):
+        """Инициализирует счётчик статусов при старте паука."""
         self.status_counts = defaultdict(int)
 
     def process_item(self, item, spider):
@@ -28,15 +33,12 @@ class PepParsePipeline:
 
     def close_spider(self, spider):
         """Сохраняет сводку по статусам в CSV-файл при завершении паука."""
-        rows = sorted(
-            self.status_counts.items(), key=lambda row: row[1], reverse=True,
-        )
         path = RESULTS_DIR / STATUS_SUMMARY_FILENAME.format(
             timestamp=dt.datetime.now().strftime(DATETIME_FORMAT),
         )
         with open(path, 'w', encoding='utf-8', newline='') as csv_file:
             csv.writer(csv_file, dialect=csv.unix_dialect).writerows((
                 CSV_HEADER,
-                *rows,
+                *self.status_counts.items(),
                 (CSV_TOTAL_LABEL, sum(self.status_counts.values())),
             ))

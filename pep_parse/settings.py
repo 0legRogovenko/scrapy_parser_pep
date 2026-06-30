@@ -4,8 +4,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 BOT_NAME = 'pep_parse'
 
-SPIDER_MODULES = [f'{BOT_NAME}.spiders']
-NEWSPIDER_MODULE = f'{BOT_NAME}.spiders'
+SPIDER_PACKAGE = f'{BOT_NAME}.spiders'
+SPIDER_MODULES = [SPIDER_PACKAGE]
+NEWSPIDER_MODULE = SPIDER_PACKAGE
 
 ADDONS = {}
 

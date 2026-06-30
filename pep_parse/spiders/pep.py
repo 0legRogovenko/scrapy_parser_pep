@@ -2,8 +2,6 @@ import scrapy
 
 from pep_parse.items import PepParseItem
 
-PEP_URL = 'https://peps.python.org/'
-
 # CSS-селектор ссылок на отдельные PEP в сводном индексе
 INDEX_LINKS_CSS = 'table.pep-zero-table a.pep.reference.internal::attr(href)'
 
@@ -22,7 +20,7 @@ class PepSpider(scrapy.Spider):
 
     name = 'pep'
     allowed_domains = ['peps.python.org']
-    start_urls = [PEP_URL]
+    start_urls = [f'https://{domain}/' for domain in allowed_domains]
 
     def parse(self, response):
         """Собирает ссылки на отдельные документы PEP из сводного индекса."""
